@@ -45,7 +45,7 @@ echo " [C] ftp_dir=\"${ftp_dir}\""
 echo " [C] ftp_host=\"${ftp_host}\""
 echo " [C] ftp_port=\"${ftp_port}\""
 echo " [C] ftp_login=\"${ftp_login}\""
-echo " [C] ftp_pass=\"${ftp_pass}\""
+echo " [C] ftp_pass=\"****\""  # redacted - never log credentials
 echo " [C]------------------------------"
 }
 

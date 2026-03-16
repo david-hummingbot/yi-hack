@@ -45,7 +45,7 @@ This hack includes :
 Warning about some models that are usable only in China
 =======================================================
 
-If you have some issues to use your camera, even without this firmware, please read this webpage : https://diy.2pmc.net/solved-xiaomi-xiao-yi-ant-home-camera-can-used-china/ (more information about users issues here : https://github.com/fritz-smh/yi-hack/issues/8 )
+If you have some issues to use your camera, even without this firmware, please read this webpage. Some models are only certified for use in China and may not connect to your local WiFi. See [issue #8](https://github.com/fritz-smh/yi-hack/issues/8) for more information from users.
 
 Installation on the Yi camera
 =============================
@@ -57,7 +57,7 @@ Prepare the memory card
 
 Clone this repository on a computer :
 
-    git clone http://github.com/fritz-smh/yi-hack.git
+    git clone https://github.com/fritz-smh/yi-hack.git
     
 Then, format a micro SD card in fat32 (vfat) format and copy the content of the **yi-hack/sd/** folder at the root of your memory card.
 
@@ -116,7 +116,7 @@ Use the camera
 Domogik
 -------
 
-You can easily use the Yi camera with the Domogik (http://www.domogik.org) home automation solution. You just need to install the **domogik-plugin-yi** package.
+You can easily use the Yi camera with the Domogik (http://www.domogik.org) home automation solution. Note that the Domogik project is no longer actively maintained, but you may still find the **domogik-plugin-yi** package useful for reference.
 
 Access the video stream over RTSP
 ---------------------------------
@@ -124,9 +124,9 @@ Access the video stream over RTSP
 RTSP server is on port 554.
 
 You can access the video over RTSP on 3 urls : 
-* High definition video and audio (h264) : http://ip:554/ch0_0.h264
-* Low definition video and audio (h264) : http://ip:554/ch0_1.h264
-* Audio (h264) : http://ip:554/ch0_3.h264
+* High definition video and audio (h264) : rtsp://ip:554/ch0_0.h264
+* Low definition video and audio (h264) : rtsp://ip:554/ch0_1.h264
+* Audio (h264) : rtsp://ip:554/ch0_3.h264
 
 There is no login and password and currently no way to set it.
 

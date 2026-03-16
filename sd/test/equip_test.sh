@@ -59,8 +59,8 @@ log() {
 }
 
 get_config() {
-    key=$1
-    grep $1 /home/hd1/test/yi-hack.cfg  | cut -d"=" -f2
+    # anchor to key= to avoid partial matches; f2- captures values that contain '='
+    grep "^$1=" /home/hd1/test/yi-hack.cfg | cut -d"=" -f2-
 }
 
 
@@ -78,7 +78,15 @@ get_config() {
 
 ### Launch Telnet server
 log "Start telnet server..."
-telnetd &
+# Safety check: refuse to start if root password is still the default
+root_pwd=$(get_config ROOT_PASSWORD)
+if [ "$root_pwd" = "CHANGE_ME_BEFORE_USE" ] || [ -z "$root_pwd" ]; then
+    log "ERROR: ROOT_PASSWORD is not set in yi-hack.cfg! Telnet will NOT be started."
+    log "       Edit sd/test/yi-hack.cfg and set a strong ROOT_PASSWORD, then reboot."
+    led -boff -yfast
+else
+    telnetd &
+fi
 
 
 ### configure timezone
@@ -148,7 +156,7 @@ insmod /home/as-iosched.ko
 echo "anticipatory" > /sys/block/mmcblk0/queue/scheduler
 echo "1024" > /sys/block/mmcblk0/queue/read_ahead_kb
 
-### The followinf unmount+mount of hd1 allows a rw mount (on startup, it is ro mounted)
+### The following unmount+mount of hd1 allows a rw mount (on startup, it is ro mounted)
 
 umount /home/hd1
 umount /home/hd2
@@ -305,7 +313,9 @@ fi
 
 ### set the root password
 root_pwd=$(get_config ROOT_PASSWORD)
-[ $? -eq 0 ] &&  echo "root:$root_pwd" | chpasswd
+if [ -n "$root_pwd" ] && [ "$root_pwd" != "CHANGE_ME_BEFORE_USE" ]; then
+    echo "root:$root_pwd" | chpasswd
+fi
 
 ### start blue led for configuration finished
 log "Start blue led on"
@@ -319,7 +329,9 @@ sync
 
 ### Launch FTP server
 log "Start ftp server..."
-if [[ $(get_config DEBUG) == "yes" ]] ; then
+# Note: FTP runs unauthenticated (-w /) - accessible to anyone on the LAN.
+# This is intentional for local-only use; do not expose to untrusted networks.
+if [ "$(get_config DEBUG)" = "yes" ] ; then
     tcpsvd -vE 0.0.0.0 21 ftpd -w / > /${LOG_DIR}/log_ftp.txt 2>&1 &
 else
     tcpsvd -vE 0.0.0.0 21 ftpd -w / &
@@ -344,7 +356,7 @@ touch /home/hd1/test/http/motion
 
 # start the server
 log "Start http server : server${HTTP_VERSION}..."
-if [[ $(get_config DEBUG) == "yes" ]] ; then
+if [ "$(get_config DEBUG)" = "yes" ] ; then
     ./server${HTTP_VERSION} 80  > /${LOG_DIR}/log_http.txt 2>&1 &
 else
     ./server${HTTP_VERSION} 80 &
@@ -416,11 +428,15 @@ cd /home
 ### Rtsp server
 cd /home/hd1/test/
 log "Start rtsp server : rtspsvr${RTSP_VERSION}..."
-if [[ $(get_config DEBUG) == "yes" ]] ; then
+if [ "$(get_config DEBUG)" = "yes" ] ; then
     ./rtspsvr${RTSP_VERSION} > /${LOG_DIR}/log_rtsp.txt 2>&1 &
 else
     ./rtspsvr${RTSP_VERSION} &
 fi
+
+### Launch motion detection monitor
+log "Start motion detection monitor..."
+/home/hd1/test/check_motion.sh &
 sleep 1
 log "Check for rtsp process : "
 ps | grep rtspsvr | grep -v grep >> ${LOG_FILE}

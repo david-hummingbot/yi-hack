@@ -1,1 +1,14 @@
+# Generated files (should not be committed)
 sd/test/http/index.html
+sd/test/log.txt
+sd/test/http/motion
+sd/home
+
+# Temporary / OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Output folder produced by setup.sh
+sd_card_output/
